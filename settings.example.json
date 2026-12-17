@@ -1,0 +1,29 @@
+{
+  "server_ip": "192.0.2.10",
+  "weather": "weather.example",
+  "rooms": [
+    {
+      "name": "Studio",
+      "temperature": "sensor.studio_temperature",
+      "humidity": "sensor.studio_humidity"
+    },
+    {
+      "name": "Library",
+      "temperature": "sensor.library_temperature",
+      "humidity": "sensor.library_humidity"
+    },
+    {
+      "name": "Guest room",
+      "temperature": "sensor.guest_temperature",
+      "humidity": "sensor.guest_humidity"
+    },
+    {
+      "name": "Workshop",
+      "temperature": "sensor.workshop_temperature",
+      "humidity": "sensor.workshop_humidity"
+    }
+  ],
+  "water": "climate.example_water",
+  "coffee": "switch.example_coffee",
+  "vacuum": "vacuum.example"
+}

@@ -1,0 +1,63 @@
+// Produce a self-contained local demo. Only synthetic readings and bundled art.
+import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+process.chdir(fileURLToPath(new URL(".", import.meta.url)));
+const read = (path) => readFileSync(path, "utf8");
+const url = (mime, data) =>
+  "data:" + mime + ";base64," + Buffer.from(data).toString("base64");
+const font = readFileSync(
+  "node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2",
+);
+const css = read("android/assets/frame.css").replace(
+  "manrope.woff2",
+  url("font/woff2", font),
+);
+const icons = {};
+for (const name of "sun moon cloud cloud-moon cloud-sun cloud-rain cloud-snow cloud-fog cloud-lightning wind sofa bed-double blocks armchair coffee bot thermometer sunset sunrise pause play chevron-right chevron-left x images droplet timer".split(
+  " ",
+)) {
+  icons[name] = url(
+    "image/svg+xml",
+    read("node_modules/lucide-static/icons/" + name + ".svg").replace(
+      "currentColor",
+      "white",
+    ),
+  );
+}
+const mock = {
+  names: ["Studio", "Library", "Guest room", "Workshop"],
+  rooms: [
+    [21, 51],
+    [20, 48],
+    [19, 55],
+    [22, 50],
+  ],
+  weather: "partlycloudy",
+  outside: 18,
+  water: 48,
+  coffee: "off",
+  vacuum: "docked",
+  sun: "above_horizon",
+};
+for (const name of ["night", "dawn"]) {
+  icons[name] = url("image/svg+xml", read("android/assets/" + name + ".svg"));
+}
+const demo = `
+window.demoArt=${JSON.stringify(icons)};
+const mock=${JSON.stringify(mock)};
+mock.set=new Date().setHours(19,30,0,0);
+const fetch=async path=>({ok:true,json:async()=>path==='status'?mock:[]});
+`;
+const script = read("android/assets/frame.js");
+const page = read("android/assets/index.html")
+  .replace(/<meta http-equiv=.*>/, "")
+  .replace(/<link rel="stylesheet".*>/, "<style>" + css + "</style>")
+  .replace(/src="([\w-]+)\.svg"/g, (_, key) => 'src="' + icons[key] + '"')
+  .replace('<button id="frameo"', '<button hidden id="frameo"')
+  .replace(
+    '<script src="frame.js"></script>',
+    () => "<script>" + demo + script + "</script>",
+  );
+mkdirSync("build", { recursive: true });
+writeFileSync("build/demo.html", page);
+console.log("Open build/demo.html in your browser.");
