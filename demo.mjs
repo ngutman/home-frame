@@ -48,14 +48,47 @@ mock.set=new Date().setHours(19,30,0,0);
 const fetch=async path=>({ok:true,json:async()=>path==='status'?mock:[]});
 `;
 const script = read("android/assets/frame.js");
+const notices = [
+  ["Home Frame", "LICENSE"],
+  ["Manrope", "node_modules/@fontsource-variable/manrope/LICENSE"],
+  ["Lucide and Feather", "node_modules/lucide-static/LICENSE"],
+]
+  .map(([name, path]) => name + "\n\n" + read(path).trim())
+  .join("\n\n")
+  .replaceAll("&", "&amp;")
+  .replaceAll("<", "&lt;");
+const licenses = `
+<style>
+  #licenses { background: #17212b; color: white; border: 0; border-radius: 20px; padding: 24px; }
+  #licenses::backdrop { background: #0009; }
+  #licenses pre { max-width: 80vw; max-height: 65vh; overflow: auto; white-space: pre-wrap;
+    overflow-wrap: anywhere; user-select: text; font: 15px/1.5 monospace; }
+</style>
+<dialog id="licenses" aria-label="Licenses">
+  <form method="dialog"><button>Close licenses</button></form>
+  <pre tabindex="0">${notices}</pre>
+</dialog>
+<script>
+  const licenses = document.getElementById("licenses");
+  document.getElementById("show-licenses").onclick = (event) => {
+    event.stopPropagation();
+    clearTimeout(hideTimer);
+    licenses.showModal();
+  };
+  licenses.onkeydown = (event) => event.stopPropagation();
+  licenses.onclose = autoHide;
+</script>`;
 const page = read("android/assets/index.html")
   .replace(/<meta http-equiv=.*>/, "")
   .replace(/<link rel="stylesheet".*>/, "<style>" + css + "</style>")
   .replace(/src="([\w-]+)\.svg"/g, (_, key) => 'src="' + icons[key] + '"')
-  .replace('<button id="frameo"', '<button hidden id="frameo"')
+  .replace(
+    '<button id="frameo"',
+    '<button id="show-licenses" type="button">Licenses</button><button hidden id="frameo"',
+  )
   .replace(
     '<script src="frame.js"></script>',
-    () => "<script>" + demo + script + "</script>",
+    () => "<script>" + demo + script + "</script>" + licenses,
   );
 mkdirSync("build", { recursive: true });
 writeFileSync("build/demo.html", page);

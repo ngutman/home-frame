@@ -13,6 +13,7 @@ mkdir "$work"/{classes,assets}
 sed "s/SERVER_ADDRESS/$ip/" android/Frame.java >"$work/Frame.java"
 cp android/assets/{frame.js,index.html,frame.css,dawn.svg,night.svg} .private/server.crt "$work/assets/"
 cp node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2 "$work/assets/manrope.woff2"
+cp LICENSE "$work/assets/home-frame.txt"
 cp node_modules/@fontsource-variable/manrope/LICENSE "$work/assets/manrope.txt"
 cp node_modules/lucide-static/LICENSE "$work/assets/lucide.txt"
 for name in sun moon cloud cloud-moon cloud-sun cloud-rain cloud-snow cloud-fog cloud-lightning wind house sofa bed-double blocks armchair coffee bot thermometer sunset sunrise pause play chevron-right chevron-left x images expand shrink droplet timer refresh-cw; do

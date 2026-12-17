@@ -4,6 +4,8 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
+ROOT = Path(__file__).resolve().parents[1]
+
 with sync_playwright() as pw:
     browser = pw.chromium.launch(channel="chrome", headless=True)
     for width, height in [(1280, 800), (800, 1280)]:
@@ -12,7 +14,7 @@ with sync_playwright() as pw:
         )
         errors = []
         page.on("pageerror", lambda error, errors=errors: errors.append(str(error)))
-        page.goto((Path(__file__).resolve().parents[1] / "build/demo.html").as_uri())
+        page.goto((ROOT / "build/demo.html").as_uri())
         page.locator("#front .slide.show").wait_for(timeout=5000)
 
         def image(page=page):
@@ -48,6 +50,18 @@ with sync_playwright() as pw:
         assert page.evaluate(
             "()=>{const a=document.querySelector('article').getBoundingClientRect();return Array.from(document.querySelectorAll('nav button, #close')).every(b=>{const r=b.getBoundingClientRect();return r.width>=60&&r.height>=60&&r.left>=a.left&&r.right<=a.right})}"
         )
+        page.click("#show-licenses")
+        notices = page.locator("#licenses pre")
+        assert notices.is_visible()
+        text = notices.text_content()
+        for path in (
+            "LICENSE",
+            "node_modules/@fontsource-variable/manrope/LICENSE",
+            "node_modules/lucide-static/LICENSE",
+        ):
+            assert (ROOT / path).read_text().strip() in text
+        page.keyboard.press("Escape")
+        assert notices.is_hidden() and page.locator("#panel").is_visible()
         # Pause / resume state updates panel badge and photo hint
         page.click("#pause")
         assert page.locator("#paused-badge").is_visible()
