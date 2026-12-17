@@ -24,6 +24,8 @@ Open **build/demo.html** locally. Everything is embedded, including the two illu
 | Fit / Fill | Keep the whole image with blurred margins or crop to the screen |
 | Frameo | Open the original Frameo app on compatible hardware |
 
+Taps switch photos directly. Automatic changes use a soft fade. The display preloads up to seven upcoming photos and keeps a small in-memory history. A cold start or rapid browsing can still require a download.
+
 The dashboard closes after 30 seconds. Fit and timing survive restarts. The album shuffles without replacement and skips videos. The display stays awake while the app is visible.
 
 ## Install on a frame
@@ -100,6 +102,7 @@ python3 -m unittest discover -s tests -p '*_test.py'
 uv run --with aiohttp --with pillow bash tests/smoke.sh
 node demo.mjs
 uv run --with playwright python tests/check_demo.py
+uv run --with playwright python tests/check_navigation.py
 ```
 
 The smoke test uses a throwaway certificate and loopback port 8743. The optional browser test needs Google Chrome. All tests use synthetic inputs.

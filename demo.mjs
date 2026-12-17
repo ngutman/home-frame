@@ -13,15 +13,14 @@ const css = read("android/assets/frame.css").replace(
   url("font/woff2", font),
 );
 const icons = {};
-for (const name of "sun moon cloud cloud-moon cloud-sun cloud-rain cloud-snow cloud-fog cloud-lightning wind sofa bed-double blocks armchair coffee bot thermometer sunset sunrise pause play chevron-right chevron-left x images droplet timer".split(
+for (const name of "sun moon cloud cloud-moon cloud-sun cloud-rain cloud-snow cloud-fog cloud-lightning wind house sofa bed-double blocks armchair coffee bot thermometer sunset sunrise pause play chevron-right chevron-left x images expand shrink droplet timer refresh-cw".split(
   " ",
 )) {
   icons[name] = url(
     "image/svg+xml",
-    read("node_modules/lucide-static/icons/" + name + ".svg").replace(
-      "currentColor",
-      "white",
-    ),
+    read("node_modules/lucide-static/icons/" + name + ".svg")
+      .replace('stroke="currentColor"', 'stroke="white"')
+      .replace('stroke-width="2"', 'stroke-width="1.7"'),
   );
 }
 const mock = {

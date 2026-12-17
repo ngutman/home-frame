@@ -8,14 +8,26 @@ function getElementById(id) {
   return nodes.get(id);
 }
 let delay;
+let requests = 0;
+const body = { className: "" };
+const listeners = {};
 const sandbox = vm.createContext({
-  window: { innerWidth: 1280 },
-  document: { getElementById },
+  window: {
+    innerWidth: 1280,
+    addEventListener(type, fn) {
+      listeners[type] = fn;
+    },
+  },
+  document: { getElementById, body },
   localStorage: {},
-  fetch: () => new Promise(() => {}),
+  fetch: (path) => {
+    if (path === "status") requests++;
+    return new Promise(() => {});
+  },
   setInterval() {},
   setTimeout(fn, ms) {
     delay = ms;
+    return ms;
   },
   clearTimeout() {},
 });
@@ -57,3 +69,48 @@ for (const width of [800, 1280]) {
   assert.equal(steps.length, 4);
 }
 console.log("Portrait, landscape and panel taps passed");
+
+assert.equal(run("tempValue(21)"), "21°");
+assert.equal(run("tempValue(21.44)"), "21.4°");
+assert.equal(run("tempValue(21.0)"), "21°");
+assert.equal(run("tempValue(null)"), "—");
+assert.equal(run("wholeValue(51.6, '%')"), "52%");
+assert.equal(run("available('returning_home')"), "Returning home");
+assert.equal(run("available('unavailable')"), "—");
+assert.equal(run("deviceTone('coffee', 'on')"), " warm");
+assert.equal(run("deviceTone('vacuum', 'cleaning')"), " active");
+assert.equal(run("deviceTone('vacuum', 'error')"), " alert");
+assert.equal(run("deviceTone('coffee', 'off')"), "");
+assert.equal(run("escapeText('<A & \"B\">')"), "&lt;A &amp; &quot;B&quot;&gt;");
+
+run("openPanel()");
+assert.equal(getElementById("panel").hidden, false);
+assert.equal(body.className, "panel-open");
+listeners.keydown({ key: "Escape" });
+assert.equal(getElementById("panel").hidden, true);
+assert.equal(body.className, "");
+
+delay = null;
+getElementById("pause").onclick();
+assert.equal(run("paused"), true);
+assert.equal(getElementById("paused-badge").hidden, false);
+assert.equal(getElementById("pause-hint").hidden, false);
+assert.equal(getElementById("pause").className, "paused");
+assert.equal(delay, null);
+getElementById("pause").onclick();
+assert.equal(run("paused"), false);
+assert.equal(getElementById("paused-badge").hidden, true);
+assert.equal(getElementById("pause-hint").hidden, true);
+assert.equal(delay, 300000);
+
+run("openPanel()");
+getElementById("fit").onclick();
+assert.equal(sandbox.localStorage.fill, true);
+assert.equal(getElementById("panel").hidden, true);
+
+// The initial request is still pending. Multiple taps must not fork the polling loop.
+getElementById("live").onclick();
+getElementById("live").onclick();
+assert.equal(requests, 1);
+assert.equal(getElementById("live").textContent, "Connecting");
+console.log("Formatting, controls and panel state passed");
